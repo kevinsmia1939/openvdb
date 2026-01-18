@@ -109,7 +109,8 @@ may be provided to tell this module where to look.
 
 #]=======================================================================]
 
-cmake_minimum_required(VERSION 3.24)
+cmake_policy(PUSH)
+cmake_policy(VERSION 3.12)
 include(GNUInstallDirs)
 
 
@@ -808,3 +809,5 @@ endif()
 
 unset(_OPENVDB_VISIBLE_DEPENDENCIES)
 unset(_OPENVDB_HIDDEN_DEPENDENCIES)
+
+cmake_policy(POP)

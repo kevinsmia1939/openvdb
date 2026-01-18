@@ -289,7 +289,11 @@ if(OPENVDB_AX_STATIC)
   target_compile_definitions(openvdb_ax_static PUBLIC ${OPENVDB_AX_PUBLIC_DEFINES})
   target_compile_definitions(openvdb_ax_static PRIVATE ${OPENVDB_AX_PRIVATE_DEFINES})
   target_compile_options(openvdb_ax_static PUBLIC ${OPENVDB_AX_PUBLIC_OPTIONS})
-  target_include_directories(openvdb_ax_static PUBLIC ../)
+  target_include_directories(openvdb_ax_static
+    PUBLIC
+      $<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}/..>
+      $<INSTALL_INTERFACE:${OPENVDB_INSTALL_INCLUDEDIR}>
+  )
   target_include_directories(openvdb_ax_static PRIVATE  ../../openvdb_cmd/vdb_ax)
   target_include_directories(openvdb_ax_static
     SYSTEM PUBLIC ${LLVM_INCLUDE_DIRS}
@@ -323,7 +327,11 @@ if(OPENVDB_AX_SHARED)
   target_compile_definitions(openvdb_ax_shared PUBLIC ${OPENVDB_AX_PUBLIC_DEFINES} -DOPENVDB_AX_DLL)
   target_compile_definitions(openvdb_ax_shared PRIVATE ${OPENVDB_AX_PRIVATE_DEFINES})
   target_compile_options(openvdb_ax_shared PUBLIC ${OPENVDB_AX_PUBLIC_OPTIONS})
-  target_include_directories(openvdb_ax_shared PUBLIC ../)
+  target_include_directories(openvdb_ax_shared
+    PUBLIC
+      $<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}/..>
+      $<INSTALL_INTERFACE:${OPENVDB_INSTALL_INCLUDEDIR}>
+  )
   target_include_directories(openvdb_ax_shared PRIVATE  ../../openvdb_cmd/vdb_ax)
   target_include_directories(openvdb_ax_shared
     SYSTEM PUBLIC ${LLVM_INCLUDE_DIRS}
@@ -356,11 +364,23 @@ install(FILES ${OPENVDB_AX_AST_INCLUDE_FILES} DESTINATION ${OPENVDB_INSTALL_INCL
 install(FILES ${OPENVDB_AX_CODEGEN_INCLUDE_FILES} DESTINATION ${OPENVDB_INSTALL_INCLUDEDIR}/openvdb_ax/codegen)
 install(FILES ${OPENVDB_AX_COMPILER_INCLUDE_FILES} DESTINATION ${OPENVDB_INSTALL_INCLUDEDIR}/openvdb_ax/compiler)
 
+add_library(openvdb_ax INTERFACE)
+if(OPENVDB_AX_SHARED)
+  target_link_libraries(openvdb_ax INTERFACE openvdb_ax_shared)
+elseif(OPENVDB_AX_STATIC)
+  target_link_libraries(openvdb_ax INTERFACE openvdb_ax_static)
+endif()
+target_include_directories(openvdb_ax INTERFACE
+  $<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}/..>
+  $<INSTALL_INTERFACE:${OPENVDB_INSTALL_INCLUDEDIR}>
+)
+
 if(OPENVDB_AX_STATIC)
   install(TARGETS openvdb_ax_static
     RUNTIME DESTINATION ${OPENVDB_INSTALL_BINDIR}
     LIBRARY DESTINATION ${OPENVDB_INSTALL_LIBDIR}
     ARCHIVE DESTINATION ${OPENVDB_INSTALL_LIBDIR}
+    EXPORT OpenVDBTargets
   )
 endif()
 
@@ -369,5 +389,8 @@ if(OPENVDB_AX_SHARED)
     RUNTIME DESTINATION ${OPENVDB_INSTALL_BINDIR}
     LIBRARY DESTINATION ${OPENVDB_INSTALL_LIBDIR}
     ARCHIVE DESTINATION ${OPENVDB_INSTALL_LIBDIR}
+    EXPORT OpenVDBTargets
   )
 endif()
+
+install(TARGETS openvdb_ax EXPORT OpenVDBTargets)
