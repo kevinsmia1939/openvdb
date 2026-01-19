@@ -316,6 +316,8 @@ else()
   endif()
 endif()
 
+set(OPENVDB_INSTALL_CMAKEDIR ${OPENVDB_INSTALL_LIBDIR}/cmake/OpenVDB)
+
 if(OPENVDB_INSTALL_CMAKE_MODULES)
   set(OPENVDB_CMAKE_MODULES
     cmake/FindBlosc.cmake
@@ -329,7 +331,34 @@ if(OPENVDB_INSTALL_CMAKE_MODULES)
     cmake/OpenVDBMayaSetup.cmake
     cmake/OpenVDBUtils.cmake
   )
-  install(FILES ${OPENVDB_CMAKE_MODULES} DESTINATION ${OPENVDB_INSTALL_LIBDIR}/cmake/OpenVDB)
+  install(FILES ${OPENVDB_CMAKE_MODULES} DESTINATION ${OPENVDB_INSTALL_CMAKEDIR})
+endif()
+
+if(OPENVDB_BUILD_CORE OR OPENVDB_BUILD_AX OR OPENVDB_BUILD_NANOVDB)
+  include(CMakePackageConfigHelpers)
+
+  configure_package_config_file(
+    ${CMAKE_CURRENT_LIST_DIR}/cmake/OpenVDBConfig.cmake.in
+    ${CMAKE_CURRENT_BINARY_DIR}/OpenVDBConfig.cmake
+    INSTALL_DESTINATION ${OPENVDB_INSTALL_CMAKEDIR}
+  )
+
+  write_basic_package_version_file(
+    ${CMAKE_CURRENT_BINARY_DIR}/OpenVDBConfigVersion.cmake
+    VERSION ${OpenVDB_VERSION}
+    COMPATIBILITY SameMajorVersion
+  )
+
+  install(FILES
+      ${CMAKE_CURRENT_BINARY_DIR}/OpenVDBConfig.cmake
+      ${CMAKE_CURRENT_BINARY_DIR}/OpenVDBConfigVersion.cmake
+    DESTINATION ${OPENVDB_INSTALL_CMAKEDIR}
+  )
+
+  install(EXPORT OpenVDBTargets
+    NAMESPACE OpenVDB::
+    DESTINATION ${OPENVDB_INSTALL_CMAKEDIR}
+  )
 endif()
 
 # Configure component dependencies by loading the Houdini/Maya setup

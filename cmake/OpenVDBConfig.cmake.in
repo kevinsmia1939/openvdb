@@ -1,0 +1,95 @@
+@PACKAGE_INIT@
+
+cmake_policy(PUSH)
+cmake_policy(VERSION 3.12)
+
+include(CMakeFindDependencyMacro)
+
+set(OpenVDB_VERSION "@OpenVDB_VERSION@")
+set(OpenVDB_MAJOR_VERSION "@OpenVDB_MAJOR_VERSION@")
+set(OpenVDB_MINOR_VERSION "@OpenVDB_MINOR_VERSION@")
+set(OpenVDB_PATCH_VERSION "@OpenVDB_PATCH_VERSION@")
+
+set(OpenVDB_INCLUDE_DIRS "${PACKAGE_PREFIX_DIR}/@OPENVDB_INSTALL_INCLUDEDIR@")
+set(OpenVDB_LIBRARY_DIRS "${PACKAGE_PREFIX_DIR}/@OPENVDB_INSTALL_LIBDIR@")
+
+find_dependency(TBB @MINIMUM_TBB_VERSION@ COMPONENTS tbb)
+
+if("@OPENVDB_USE_DELAYED_LOADING@" AND NOT "@OPENVDB_USE_DELAYED_LOADING@" STREQUAL "OFF")
+  find_dependency(Boost @MINIMUM_BOOST_VERSION@ COMPONENTS iostreams)
+endif()
+
+if("@USE_IMATH_HALF@" AND NOT "@USE_IMATH_HALF@" STREQUAL "OFF")
+  find_dependency(Imath @MINIMUM_IMATH_VERSION@ CONFIG)
+endif()
+
+if("@USE_LOG4CPLUS@" AND NOT "@USE_LOG4CPLUS@" STREQUAL "OFF")
+  find_dependency(Log4cplus @MINIMUM_LOG4CPLUS_VERSION@)
+endif()
+
+if("@USE_BLOSC@" AND NOT "@USE_BLOSC@" STREQUAL "OFF")
+  find_dependency(Blosc @MINIMUM_BLOSC_VERSION@)
+endif()
+
+if("@USE_BLOSC@" AND NOT "@USE_BLOSC@" STREQUAL "OFF")
+  find_dependency(ZLIB @MINIMUM_ZLIB_VERSION@)
+elseif("@USE_ZLIB@" AND NOT "@USE_ZLIB@" STREQUAL "OFF")
+  find_dependency(ZLIB @MINIMUM_ZLIB_VERSION@)
+endif()
+
+if(@UNIX@)
+  find_dependency(Threads)
+endif()
+
+include("${CMAKE_CURRENT_LIST_DIR}/OpenVDBTargets.cmake")
+
+if(NOT TARGET OpenVDB::openvdb)
+  if(TARGET OpenVDB::openvdb_shared)
+    add_library(OpenVDB::openvdb INTERFACE IMPORTED)
+    set_target_properties(OpenVDB::openvdb PROPERTIES
+      INTERFACE_LINK_LIBRARIES "OpenVDB::openvdb_shared"
+    )
+  elseif(TARGET OpenVDB::openvdb_static)
+    add_library(OpenVDB::openvdb INTERFACE IMPORTED)
+    set_target_properties(OpenVDB::openvdb PROPERTIES
+      INTERFACE_LINK_LIBRARIES "OpenVDB::openvdb_static"
+    )
+  endif()
+endif()
+
+if(NOT TARGET OpenVDB::openvdb_ax)
+  if(TARGET OpenVDB::openvdb_ax_shared)
+    add_library(OpenVDB::openvdb_ax INTERFACE IMPORTED)
+    set_target_properties(OpenVDB::openvdb_ax PROPERTIES
+      INTERFACE_LINK_LIBRARIES "OpenVDB::openvdb_ax_shared"
+    )
+  elseif(TARGET OpenVDB::openvdb_ax_static)
+    add_library(OpenVDB::openvdb_ax INTERFACE IMPORTED)
+    set_target_properties(OpenVDB::openvdb_ax PROPERTIES
+      INTERFACE_LINK_LIBRARIES "OpenVDB::openvdb_ax_static"
+    )
+  endif()
+endif()
+
+set(_openvdb_known_components
+  openvdb
+  openvdb_shared
+  openvdb_static
+  openvdb_ax
+  openvdb_houdini
+  pyopenvdb
+  nanovdb
+)
+
+set(OpenVDB_FOUND TRUE)
+foreach(_openvdb_component IN LISTS _openvdb_known_components)
+  if(TARGET OpenVDB::${_openvdb_component})
+    set(OpenVDB_${_openvdb_component}_FOUND TRUE)
+  else()
+    set(OpenVDB_${_openvdb_component}_FOUND FALSE)
+  endif()
+endforeach()
+
+check_required_components(OpenVDB)
+
+cmake_policy(POP)
