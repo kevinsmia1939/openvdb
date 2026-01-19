@@ -43,6 +43,34 @@ endif()
 
 include("${CMAKE_CURRENT_LIST_DIR}/OpenVDBTargets.cmake")
 
+if(NOT TARGET OpenVDB::openvdb)
+  if(TARGET OpenVDB::openvdb_shared)
+    add_library(OpenVDB::openvdb INTERFACE IMPORTED)
+    set_target_properties(OpenVDB::openvdb PROPERTIES
+      INTERFACE_LINK_LIBRARIES "OpenVDB::openvdb_shared"
+    )
+  elseif(TARGET OpenVDB::openvdb_static)
+    add_library(OpenVDB::openvdb INTERFACE IMPORTED)
+    set_target_properties(OpenVDB::openvdb PROPERTIES
+      INTERFACE_LINK_LIBRARIES "OpenVDB::openvdb_static"
+    )
+  endif()
+endif()
+
+if(NOT TARGET OpenVDB::openvdb_ax)
+  if(TARGET OpenVDB::openvdb_ax_shared)
+    add_library(OpenVDB::openvdb_ax INTERFACE IMPORTED)
+    set_target_properties(OpenVDB::openvdb_ax PROPERTIES
+      INTERFACE_LINK_LIBRARIES "OpenVDB::openvdb_ax_shared"
+    )
+  elseif(TARGET OpenVDB::openvdb_ax_static)
+    add_library(OpenVDB::openvdb_ax INTERFACE IMPORTED)
+    set_target_properties(OpenVDB::openvdb_ax PROPERTIES
+      INTERFACE_LINK_LIBRARIES "OpenVDB::openvdb_ax_static"
+    )
+  endif()
+endif()
+
 set(_openvdb_known_components
   openvdb
   openvdb_shared

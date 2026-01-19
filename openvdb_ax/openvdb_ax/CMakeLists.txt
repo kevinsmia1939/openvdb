@@ -364,17 +364,6 @@ install(FILES ${OPENVDB_AX_AST_INCLUDE_FILES} DESTINATION ${OPENVDB_INSTALL_INCL
 install(FILES ${OPENVDB_AX_CODEGEN_INCLUDE_FILES} DESTINATION ${OPENVDB_INSTALL_INCLUDEDIR}/openvdb_ax/codegen)
 install(FILES ${OPENVDB_AX_COMPILER_INCLUDE_FILES} DESTINATION ${OPENVDB_INSTALL_INCLUDEDIR}/openvdb_ax/compiler)
 
-add_library(openvdb_ax INTERFACE)
-if(OPENVDB_AX_SHARED)
-  target_link_libraries(openvdb_ax INTERFACE openvdb_ax_shared)
-elseif(OPENVDB_AX_STATIC)
-  target_link_libraries(openvdb_ax INTERFACE openvdb_ax_static)
-endif()
-target_include_directories(openvdb_ax INTERFACE
-  $<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}/..>
-  $<INSTALL_INTERFACE:${OPENVDB_INSTALL_INCLUDEDIR}>
-)
-
 if(OPENVDB_AX_STATIC)
   install(TARGETS openvdb_ax_static
     RUNTIME DESTINATION ${OPENVDB_INSTALL_BINDIR}
@@ -392,5 +381,3 @@ if(OPENVDB_AX_SHARED)
     EXPORT OpenVDBTargets
   )
 endif()
-
-install(TARGETS openvdb_ax EXPORT OpenVDBTargets)

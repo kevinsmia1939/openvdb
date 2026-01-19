@@ -764,19 +764,6 @@ endif()
 
 # Installation
 
-add_library(openvdb INTERFACE)
-if(OPENVDB_CORE_SHARED)
-  target_link_libraries(openvdb INTERFACE openvdb_shared)
-elseif(OPENVDB_CORE_STATIC)
-  target_link_libraries(openvdb INTERFACE openvdb_static)
-endif()
-target_include_directories(openvdb INTERFACE
-  $<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}/..>
-  $<BUILD_INTERFACE:${CMAKE_CURRENT_BINARY_DIR}>
-  $<BUILD_INTERFACE:${CMAKE_CURRENT_BINARY_DIR}/openvdb>
-  $<INSTALL_INTERFACE:${OPENVDB_INSTALL_INCLUDEDIR}>
-)
-
 if(OPENVDB_CORE_STATIC)
   install(TARGETS openvdb_static
     RUNTIME DESTINATION ${OPENVDB_INSTALL_BINDIR}
@@ -794,8 +781,6 @@ if(OPENVDB_CORE_SHARED)
     EXPORT OpenVDBTargets
   )
 endif()
-
-install(TARGETS openvdb EXPORT OpenVDBTargets)
 
 install(FILES ${OPENVDB_LIBRARY_INCLUDE_FILES} DESTINATION ${OPENVDB_INSTALL_INCLUDEDIR}/openvdb)
 install(FILES ${CMAKE_CURRENT_BINARY_DIR}/openvdb/version.h DESTINATION ${OPENVDB_INSTALL_INCLUDEDIR}/openvdb)
